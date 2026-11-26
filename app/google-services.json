@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "218615968014",
+    "project_id": "recuerdamed-4e849",
+    "storage_bucket": "recuerdamed-4e849.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:218615968014:android:e8321ffcde5b7412a6e75f",
+        "android_client_info": {
+          "package_name": "com.recuerdamed"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "218615968014-5iepnuuqcplgcv52ubfmaekidgr3gl53.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.recuerdamed",
+            "certificate_hash": "05c4bf47e9adc15746b66c2c9baf9c8371f44515"
+          }
+        },
+        {
+          "client_id": "218615968014-54i9ed4gb63jbnt3oqg4nd88dmt4v663.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCtnXc_bHrTsGCPLVL2AD8t9Jv3AkpFc3I"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "218615968014-54i9ed4gb63jbnt3oqg4nd88dmt4v663.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
