@@ -6,7 +6,7 @@ import android.content.Context
 import android.content.Intent
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
-import com.recuerdamed.MainActivity
+import com.recuerdamed.ui.alarma.AlarmaActivity
 import com.recuerdamed.RecuerdaMedApp
 import com.recuerdamed.data.preferences.PreferenciasRepository
 import java.time.LocalDateTime
@@ -74,7 +74,7 @@ class NotificacionHelper(private val context: Context) {
 
     companion object {
         // TODO: cambiar a AlarmaActivity::class.java cuando exista la pantalla de alarma
-        private val DESTINO = MainActivity::class.java
+        private val DESTINO = AlarmaActivity::class.java
 
         // TODO: cambiar por res/drawable/ic_notificacion (ícono monocromo propio)
         private const val ICONO = android.R.drawable.ic_lock_idle_alarm

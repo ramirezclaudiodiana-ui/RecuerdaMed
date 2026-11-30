@@ -26,7 +26,8 @@ data class Ajustes(
     val minutosEntreRepeticiones: Int = 10,   // solo 5, 10 o 15
     val nombrePersona: String = "",           // opcional, para el SMS
     val familiarNombre: String = "",
-    val familiarTelefono: String = ""
+    val familiarTelefono: String = "",
+    val bienvenidaVista: Boolean = false      // NUEVO: la pantalla de bienvenida solo sale la primera vez
 ) {
     /** Si el nombre está vacío, el SMS usa "Tu familiar". */
     val nombreParaSms: String get() = nombrePersona.ifBlank { "Tu familiar" }
@@ -47,6 +48,7 @@ class PreferenciasRepository(context: Context) {
         val NOMBRE_PERSONA = stringPreferencesKey("nombre_persona")
         val FAMILIAR_NOMBRE = stringPreferencesKey("familiar_nombre")
         val FAMILIAR_TELEFONO = stringPreferencesKey("familiar_telefono")
+        val BIENVENIDA_VISTA = booleanPreferencesKey("bienvenida_vista")   // NUEVO
     }
 
     /** Se actualiza sola cada vez que cambia un ajuste. */
@@ -62,7 +64,8 @@ class PreferenciasRepository(context: Context) {
                 minutosEntreRepeticiones = p[Claves.MINUTOS_REPETICION] ?: 10,
                 nombrePersona = p[Claves.NOMBRE_PERSONA] ?: "",
                 familiarNombre = p[Claves.FAMILIAR_NOMBRE] ?: "",
-                familiarTelefono = p[Claves.FAMILIAR_TELEFONO] ?: ""
+                familiarTelefono = p[Claves.FAMILIAR_TELEFONO] ?: "",
+                bienvenidaVista = p[Claves.BIENVENIDA_VISTA] ?: false   // NUEVO
             )
         }
 
@@ -96,6 +99,11 @@ class PreferenciasRepository(context: Context) {
             it[Claves.FAMILIAR_NOMBRE] = nombre.trim()
             it[Claves.FAMILIAR_TELEFONO] = telefono.trim()
         }
+    }
+
+    /** NUEVO: se llama al terminar la pantalla de bienvenida. */
+    suspend fun guardarBienvenidaVista() {
+        dataStore.edit { it[Claves.BIENVENIDA_VISTA] = true }
     }
 
     companion object {
