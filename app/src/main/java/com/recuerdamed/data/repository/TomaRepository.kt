@@ -31,6 +31,9 @@ class TomaRepository(db: AppDatabase) {
 
     fun observarHistorial(): Flow<List<Toma>> = tomaDao.observarHistorial()
 
+    /** Cuántas tomas ya resueltas tienen cambios sin subir a la nube (para el indicador). */
+    fun observarPendientesDeSubir(): Flow<Int> = tomaDao.observarPendientesDeSubir()
+
     suspend fun obtenerPorId(id: Long): Toma? = tomaDao.obtenerPorId(id)
 
     // ---------- Para alarmas ----------

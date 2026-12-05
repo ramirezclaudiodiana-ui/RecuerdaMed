@@ -20,6 +20,9 @@ class MedicamentoRepository(
 
     fun observarActivos(): Flow<List<Medicamento>> = medicamentoDao.observarActivos()
 
+    /** Cuántos medicamentos tienen cambios sin subir a la nube (para el indicador). */
+    fun observarPendientesDeSubir(): Flow<Int> = medicamentoDao.observarPendientesDeSubir()
+
     suspend fun obtenerPorId(id: Long): Medicamento? = medicamentoDao.obtenerPorId(id)
 
     suspend fun obtenerHoras(medicamentoId: Long): List<LocalTime> =
@@ -33,9 +36,16 @@ class MedicamentoRepository(
     suspend fun guardar(medicamento: Medicamento, horas: List<LocalTime>): Long {
         validar(medicamento, horas)
         return db.withTransaction {
-            val id = medicamentoDao.insertar(medicamento.copy(id = 0))
-            guardarHoras(id, medicamento.tipoHorario, horas)
-            tomaRepository.regenerarParaMedicamento(medicamento.copy(id = id))
+            // Todo cambio local queda "sin sincronizar" hasta que el Worker lo suba
+            val nuevo = medicamento.copy(
+                id = 0,
+                updatedAt = System.currentTimeMillis(),
+                sincronizado = false,
+                fotoNube = null
+            )
+            val id = medicamentoDao.insertar(nuevo)
+            guardarHoras(id, nuevo.tipoHorario, horas)
+            tomaRepository.regenerarParaMedicamento(nuevo.copy(id = id))
             id
         }
         // TODO semana 2: después de guardar, programar las alarmas con AlarmScheduler
@@ -45,11 +55,20 @@ class MedicamentoRepository(
     suspend fun editar(medicamento: Medicamento, horas: List<LocalTime>) {
         validar(medicamento, horas)
         db.withTransaction {
-            medicamentoDao.actualizar(medicamento)
-            horarioDao.eliminarPorMedicamento(medicamento.id)
-            guardarHoras(medicamento.id, medicamento.tipoHorario, horas)
-            tomaDao.eliminarPendientesFuturas(medicamento.id, ahora())
-            tomaRepository.regenerarParaMedicamento(medicamento)
+            // Se conserva el uuid original (la pantalla de edición no lo conoce)
+            val actual = medicamentoDao.obtenerPorId(medicamento.id)
+            val actualizado = medicamento.copy(
+                uuid = actual?.uuid ?: medicamento.uuid,
+                updatedAt = System.currentTimeMillis(),
+                sincronizado = false,
+                // Si cambió la foto, hay que volver a subirla
+                fotoNube = if (actual != null && actual.fotoRuta == medicamento.fotoRuta) actual.fotoNube else null
+            )
+            medicamentoDao.actualizar(actualizado)
+            horarioDao.eliminarPorMedicamento(actualizado.id)
+            guardarHoras(actualizado.id, actualizado.tipoHorario, horas)
+            tomaDao.eliminarPendientesFuturas(actualizado.id, ahora())
+            tomaRepository.regenerarParaMedicamento(actualizado)
         }
         // TODO semana 2: reprogramar alarmas
     }
