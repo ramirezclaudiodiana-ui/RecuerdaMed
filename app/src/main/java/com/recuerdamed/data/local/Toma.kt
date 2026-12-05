@@ -26,5 +26,9 @@ data class Toma(
     val estado: EstadoToma = EstadoToma.PENDIENTE,
     val fechaHoraReal: LocalDateTime? = null,
     val repeticionesAlerta: Int = 0,
-    val familiarAvisado: Boolean = false
+    val familiarAvisado: Boolean = false,
+
+    // ---------- Sincronización con la nube ----------
+    val updatedAt: Long = System.currentTimeMillis(),
+    val sincronizado: Boolean = false
 )

@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 import java.time.LocalDateTime
 
@@ -56,12 +57,17 @@ interface TomaDao {
 
     // Solo cambia si sigue PENDIENTE. Devuelve cuántas filas cambió (0 = ya estaba resuelta)
     @Query("""
-        UPDATE toma SET estado = 'TOMADA', fechaHoraReal = :ahora
+        UPDATE toma SET estado = 'TOMADA', fechaHoraReal = :ahora, sincronizado = 0,
+        updatedAt = CAST(strftime('%s','now') AS INTEGER) * 1000
         WHERE id = :id AND estado = 'PENDIENTE'
     """)
     suspend fun marcarTomada(id: Long, ahora: LocalDateTime): Int
 
-    @Query("UPDATE toma SET estado = 'OMITIDA' WHERE id = :id AND estado = 'PENDIENTE'")
+    @Query("""
+        UPDATE toma SET estado = 'OMITIDA', sincronizado = 0,
+        updatedAt = CAST(strftime('%s','now') AS INTEGER) * 1000
+        WHERE id = :id AND estado = 'PENDIENTE'
+    """)
     suspend fun marcarOmitida(id: Long): Int
 
     @Query("""
@@ -70,7 +76,11 @@ interface TomaDao {
     """)
     suspend fun sumarRepeticion(id: Long)
 
-    @Query("UPDATE toma SET familiarAvisado = 1 WHERE id = :id")
+    @Query("""
+        UPDATE toma SET familiarAvisado = 1, sincronizado = 0,
+        updatedAt = CAST(strftime('%s','now') AS INTEGER) * 1000
+        WHERE id = :id
+    """)
     suspend fun marcarFamiliarAvisado(id: Long)
 
     // Al desactivar un medicamento: solo se borran las tomas futuras sin resolver
@@ -80,4 +90,26 @@ interface TomaDao {
         AND estado = 'PENDIENTE' AND fechaHoraProgramada >= :desde
     """)
     suspend fun eliminarPendientesFuturas(medicamentoId: Long, desde: LocalDateTime)
+
+    // ---------- Sincronización con la nube ----------
+    // Solo se sincronizan las tomas ya resueltas (Tomada u Omitida); las futuras se regeneran en cada teléfono.
+
+    @Query("SELECT * FROM toma WHERE sincronizado = 0 AND estado != 'PENDIENTE'")
+    suspend fun obtenerPendientesDeSubir(): List<Toma>
+
+    // Solo marca como sincronizada si no cambió mientras se subía (updatedAt igual)
+    @Query("UPDATE toma SET sincronizado = 1 WHERE id = :id AND updatedAt = :updatedAt")
+    suspend fun marcarSincronizada(id: Long, updatedAt: Long): Int
+
+    @Query("SELECT COUNT(*) FROM toma WHERE sincronizado = 0 AND estado != 'PENDIENTE'")
+    fun observarPendientesDeSubir(): Flow<Int>
+
+    @Query("SELECT * FROM toma WHERE medicamentoId = :medicamentoId AND fechaHoraProgramada = :fechaHora")
+    suspend fun obtenerPorMedicamentoYFecha(medicamentoId: Long, fechaHora: LocalDateTime): Toma?
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertar(toma: Toma): Long
+
+    @Update
+    suspend fun actualizar(toma: Toma)
 }

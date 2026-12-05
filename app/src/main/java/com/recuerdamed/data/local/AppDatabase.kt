@@ -8,7 +8,7 @@ import androidx.room.TypeConverters
 
 @Database(
     entities = [Medicamento::class, HorarioFijo::class, Toma::class],
-    version = 1,
+    version = 2,   // 2: campos de sincronización con la nube
     exportSchema = false
 )
 @TypeConverters(Converters::class)
@@ -29,7 +29,10 @@ abstract class AppDatabase : RoomDatabase() {
                     context.applicationContext,
                     AppDatabase::class.java,
                     "recuerdamed.db"
-                ).build().also { instancia = it }
+                )
+                    // La app aún no está publicada: al subir de versión se recrea la base (se borran datos de prueba)
+                    .fallbackToDestructiveMigration(dropAllTables = true)
+                    .build().also { instancia = it }
             }
     }
 }

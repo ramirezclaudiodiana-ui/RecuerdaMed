@@ -5,6 +5,7 @@ import com.recuerdamed.RecuerdaMedApp
 import com.recuerdamed.data.local.Toma
 import com.recuerdamed.data.preferences.PreferenciasRepository
 import com.recuerdamed.voz.VozHelper
+import com.recuerdamed.work.SincronizarNubeWorker
 import java.time.Duration
 import java.time.LocalDateTime
 import java.time.temporal.ChronoUnit
@@ -72,6 +73,7 @@ class ManejadorAlertas(context: Context) {
                 scheduler.cancelar(grupo)            // se cancelan las alertas de esa hora
                 notificaciones.cancelar(grupo)
             }
+            SincronizarNubeWorker.pedir(appContext)      // sube el cambio a la nube cuando haya internet
         }
         return registrada
     }
@@ -152,6 +154,7 @@ class ManejadorAlertas(context: Context) {
                 if (enviado) tomas.marcarFamiliarAvisado(toma.id)
             }
         }
+        if (pendientes.isNotEmpty()) SincronizarNubeWorker.pedir(appContext)
         notificaciones.cancelar(grupo)
     }
 
