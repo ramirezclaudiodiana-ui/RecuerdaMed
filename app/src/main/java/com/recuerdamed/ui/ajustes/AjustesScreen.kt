@@ -36,7 +36,6 @@ import com.recuerdamed.data.preferences.PreferenciasRepository
 import com.recuerdamed.ui.componentes.BotonGrande
 import com.recuerdamed.ui.componentes.BotonSecundario
 import com.recuerdamed.ui.componentes.EncabezadoPantalla
-import com.recuerdamed.ui.componentes.IndicadorNube
 import com.recuerdamed.ui.componentes.PermisosPanel
 import com.recuerdamed.ui.sesion.SesionActivity
 import kotlinx.coroutines.launch
@@ -145,14 +144,6 @@ fun AjustesScreen(onAtras: () -> Unit, vm: AjustesViewModel = viewModel()) {
                 // ----- Permisos y cuenta -----
                 Seccion("Permisos")
                 PermisosPanel()
-
-                Seccion("Respaldo en la nube")
-                Text(
-                    "Tus medicinas y tu historial se guardan en tu cuenta cuando hay internet. " +
-                            "Sin internet la app sigue funcionando y sube los cambios después.",
-                    style = MaterialTheme.typography.bodyMedium
-                )
-                IndicadorNube(mostrarBoton = true)
 
                 Seccion("Cuenta")
                 BotonSecundario(texto = "Iniciar sesión / Mi cuenta", onClick = {
