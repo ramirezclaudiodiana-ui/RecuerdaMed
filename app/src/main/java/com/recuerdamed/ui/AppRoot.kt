@@ -1,5 +1,6 @@
 package com.recuerdamed.ui
 
+import android.app.Activity
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -15,13 +16,16 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.Density
+import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -52,6 +56,19 @@ fun TemaConAjustes(ajustes: Ajustes, contenido: @Composable () -> Unit) {
         else -> 1.2f
     }
     val base = LocalDensity.current
+
+    // Íconos de las barras de estado y navegación (hora, batería, señal):
+    // oscuros con el tema claro de la app, claros con el tema oscuro.
+    val vista = LocalView.current
+    SideEffect {
+        val ventana = (vista.context as? Activity)?.window
+        if (ventana != null) {
+            val control = WindowCompat.getInsetsController(ventana, vista)
+            control.isAppearanceLightStatusBars = !ajustes.modoOscuro
+            control.isAppearanceLightNavigationBars = !ajustes.modoOscuro
+        }
+    }
+
     RecuerdaMedTheme(darkTheme = ajustes.modoOscuro) {
         CompositionLocalProvider(
             LocalDensity provides Density(base.density, base.fontScale * factor)

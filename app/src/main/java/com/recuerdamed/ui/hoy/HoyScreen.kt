@@ -45,7 +45,6 @@ import com.recuerdamed.ui.componentes.BotonGrande
 import com.recuerdamed.ui.componentes.BotonSecundario
 import com.recuerdamed.ui.componentes.EncabezadoPantalla
 import com.recuerdamed.ui.componentes.FotoMedicamento
-import com.recuerdamed.ui.componentes.IndicadorNube
 import com.recuerdamed.ui.componentes.colorEstado
 import com.recuerdamed.ui.componentes.coloresVerde
 import com.recuerdamed.ui.componentes.rememberHablador
@@ -123,8 +122,6 @@ fun HoyScreen(
                     }
                 }
             )
-
-            IndicadorNube(modifier = Modifier.padding(horizontal = 16.dp))
 
             LazyColumn(
                 modifier = Modifier.weight(1f),
